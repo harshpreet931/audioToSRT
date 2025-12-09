@@ -13,7 +13,10 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+# Note: build/ is kept for electron-builder icons
+!build/
+build/*
+!build/icon.png
 develop-eggs/
 dist/
 dist-electron/
