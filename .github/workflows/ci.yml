@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -17,15 +17,6 @@ jobs:
         with:
           node-version: 18
           cache: 'npm'
-          cache-dependency-path: './audio-to-srt-app/package-lock.json'
-
-      - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Setup Rust Cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './audio-to-srt-app/src-tauri -> target'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -41,26 +32,24 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libjavascriptcoregtk-4.1-dev \
-            build-essential \
-            curl \
-            wget \
-            libssl-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            ffmpeg
+            ffmpeg \
+            libnss3-dev \
+            libatk-bridge2.0-dev \
+            libdrm2 \
+            libxkbcommon-dev \
+            libxcomposite-dev \
+            libxdamage-dev \
+            libxrandr-dev \
+            libgbm-dev \
+            libxss1 \
+            libasound2-dev
 
       - name: Install Frontend Dependencies
-        run: |
-          cd audio-to-srt-app
-          npm ci
+        run: npm ci
 
-      - name: Build Tauri App
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: './audio-to-srt-app'
+      - name: Build CSS
+        run: npm run build:css
+
+      - name: Test Python Script
+        run: |
+          python3 -c "import audio_to_srt; print('Python script import successful')"

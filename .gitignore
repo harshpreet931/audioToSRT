@@ -16,6 +16,7 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+dist-electron/
 downloads/
 eggs/
 .eggs/
@@ -98,3 +99,5 @@ sample_*.srt
 
 # Log files
 *.log
+
+node_modules

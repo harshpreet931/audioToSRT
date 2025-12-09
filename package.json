@@ -1,0 +1,83 @@
+{
+  "name": "audio-to-srt-electron",
+  "version": "1.0.0",
+  "description": "Electron wrapper for Audio to SRT converter",
+  "main": "main.js",
+  "homepage": "https://github.com/harshpreet931/audioToSRT",
+  "scripts": {
+    "build:css": "npx tailwindcss -i ./src/input.css -o ./dist/output.css",
+    "start": "npm run build:css && electron .",
+    "dev": "npm run build:css && electron .",
+    "dev:watch": "npx tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "build": "npm run build:css && electron-builder",
+    "build:win": "npm run build:css && electron-builder --win",
+    "build:mac": "npm run build:css && electron-builder --mac",
+    "build:linux": "npm run build:css && electron-builder --linux",
+    "dist": "npm run build:css && electron-builder --publish=never"
+  },
+  "keywords": [
+    "electron",
+    "whisper",
+    "srt",
+    "audio",
+    "transcription",
+    "subtitles"
+  ],
+  "author": "Harshpreet Singh",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12",
+    "tailwindcss": "^3.4.17"
+  },
+  "build": {
+    "appId": "com.harshpreet.audio-to-srt",
+    "productName": "Audio to SRT",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "**/*",
+      "!dist-electron/**",
+      "!build/**",
+      "!*.md",
+      "!package-lock.json",
+      "!package.json",
+      "!tailwind.config.js",
+      "!src/**",
+      "!venv/**",
+      "!node_modules/**",
+      "!016_audio_only*",
+      "!setup.sh"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "AudioVideo"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "logo.png",
+      "uninstallerIcon": "logo.png",
+      "installerHeaderIcon": "logo.png",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

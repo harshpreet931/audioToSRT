@@ -6,7 +6,7 @@ on:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
 jobs:
-  build-tauri:
+  release:
     permissions:
       contents: write
     strategy:
@@ -14,11 +14,11 @@ jobs:
       matrix:
         include:
           - platform: 'macos-latest'
-            args: '--target universal-apple-darwin'
+            os: macos
           - platform: 'ubuntu-22.04'
-            args: ''
+            os: linux
           - platform: 'windows-latest'
-            args: ''
+            os: windows
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -28,17 +28,6 @@ jobs:
         with:
           node-version: 18
           cache: 'npm'
-          cache-dependency-path: './audio-to-srt-app/package-lock.json'
-
-      - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-
-      - name: Setup Rust Cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './audio-to-srt-app/src-tauri -> target'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -51,29 +40,29 @@ jobs:
           pip install -r requirements.txt
 
       - name: Install Linux Dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: matrix.os == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libjavascriptcoregtk-4.1-dev \
-            build-essential \
-            curl \
-            wget \
-            libssl-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            ffmpeg
+            ffmpeg \
+            libnss3-dev \
+            libatk-bridge2.0-dev \
+            libdrm2 \
+            libxkbcommon-dev \
+            libxcomposite-dev \
+            libxdamage-dev \
+            libxrandr-dev \
+            libgbm-dev \
+            libxss1 \
+            libasound2-dev
 
       - name: Install macOS Dependencies
-        if: matrix.platform == 'macos-latest'
+        if: matrix.os == 'macos'
         run: |
           brew install ffmpeg
 
       - name: Install Windows Dependencies
-        if: matrix.platform == 'windows-latest'
+        if: matrix.os == 'windows'
         run: |
           # Install FFmpeg for Windows
           $ffmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
@@ -86,31 +75,35 @@ jobs:
           echo "$($ffmpegBin.Directory.FullName)" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Install Frontend Dependencies
-        run: |
-          cd audio-to-srt-app
-          npm ci
+        run: npm ci
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Build Application
+        run: npm run dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v1
         with:
-          projectPath: './audio-to-srt-app'
-          tagName: ${{ github.ref_name }}
-          releaseName: "Audio to SRT ${{ github.ref_name }}"
-          releaseBody: |
+          tag_name: ${{ github.ref_name }}
+          name: "Audio to SRT ${{ github.ref_name }}"
+          body: |
             ## Audio to SRT ${{ github.ref_name }}
-            
+
             Convert audio files to SRT subtitles with AI-powered transcription.
-            
+
             ### Downloads
             - **macOS**: Download the `.dmg` file
-            - **Windows**: Download the `.msi` installer  
-            - **Linux**: Download the `.AppImage` or `.deb` package
-            
+            - **Windows**: Download the `.exe` installer
+            - **Linux**: Download the `.AppImage` file
+
             ### What's New
             - Bug fixes and improvements
             - Performance optimizations
             - Enhanced compatibility
-          releaseDraft: false
+          draft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          files: |
+            dist-electron/*/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

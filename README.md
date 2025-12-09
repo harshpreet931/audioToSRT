@@ -27,7 +27,7 @@ A native desktop application that converts audio files into perfectly formatted 
 
 **Audio to SRT is different:**
 - **100% Local Processing** - Your audio never leaves your computer
-- **Native Performance** - Built with Rust + Tauri for maximum speed
+- **Native Performance** - Built with Electron for maximum compatibility
 - **Zero Learning Curve** - Drag, drop, done
 - **Professional Output** - Production-ready SRT files every time
 
@@ -90,11 +90,11 @@ Generated SRT files work seamlessly with DaVinci Resolve:
 
 ## Technical Details
 
-**Frontend:** React + TypeScript  
-**Backend:** Rust + Tauri  
-**AI Engine:** OpenAI Whisper  
-**Supported Platforms:** macOS, Windows, Linux  
-**Audio Processing:** FFmpeg  
+**Frontend:** HTML + CSS + JavaScript
+**Backend:** Electron + Python
+**AI Engine:** OpenAI Whisper
+**Supported Platforms:** macOS, Windows, Linux
+**Audio Processing:** FFmpeg
 **Output Format:** Standard SRT subtitles
 
 ## Development
@@ -102,7 +102,6 @@ Generated SRT files work seamlessly with DaVinci Resolve:
 ### Prerequisites
 
 - Node.js 18+
-- Rust 1.70+
 - Python 3.7+
 - FFmpeg
 
@@ -111,25 +110,25 @@ Generated SRT files work seamlessly with DaVinci Resolve:
 ```bash
 # Clone repository
 git clone https://github.com/harshpreet931/audioToSRT.git
-cd audioToSRT/audio-to-srt-app
+cd audioToSRT
 
 # Install dependencies
 npm install
 
 # Setup Python backend
-pip install -r ../requirements.txt
+pip install -r requirements.txt
 
 # Start development server
-npm run tauri dev
+npm run dev
 ```
 
 ### Building for Production
 
 ```bash
 # Build optimized application
-npm run tauri build
+npm run build
 
-# Outputs will be in src-tauri/target/release/bundle/
+# Outputs will be in dist-electron/
 ```
 
 ## Contributing
