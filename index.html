@@ -3,144 +3,432 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AudioSRT</title>
-    <link rel="stylesheet" href="dist/output.css">
-</head>
-<body class="m-0 p-0 h-screen overflow-hidden flex justify-center items-center">
-    <div class="w-full h-full max-w-[1200px] flex flex-col p-5 gap-5">
+    <meta name="description" content="Privacy-first audio to SRT subtitle converter. 100% local processing, no data leaves your device.">
+    <title>AudioSRT — Privacy-First Subtitles</title>
+    <link rel="icon" href="logo.png" type="image/png">
+    <style>
+        :root {
+            --bg: #0a0a0b;
+            --surface: #141417;
+            --border: #27272a;
+            --text: #fafafa;
+            --text-dim: #a1a1aa;
+            --accent: #e07a3a;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
         
-        <!-- Header -->
-        <header class="drag-region flex items-center h-14 pl-20">
-            <div class="flex items-center gap-2.5">
-                <img src="logo.png" height="24" width="24" class="rounded-full" alt="Logo">
-                <span class="text-sm font-semibold tracking-tight text-txt-primary">AudioSRT</span>
-                <span class="text-[10px] font-mono text-txt-dimmed bg-white/5 px-1.5 py-0.5 rounded">v1.0</span>
-            </div>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tagline {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+        
+        .privacy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+        
+        .privacy-badge::before {
+            content: '🔒';
+        }
+        
+        .drop-zone {
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(224, 122, 58, 0.05);
+        }
+        
+        .drop-zone.has-file {
+            border-style: solid;
+            border-color: var(--success);
+        }
+        
+        .drop-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+        
+        .drop-text {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .drop-hint {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+        
+        .file-info {
+            display: none;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-family: ui-monospace, monospace;
+        }
+        
+        .file-info.visible { display: block; }
+        
+        .config {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .config-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+        
+        select, input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #c55a2e);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(224, 122, 58, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .output {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+        
+        .output.visible { display: block; }
+        
+        .output-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+        
+        .output-content {
+            background: var(--bg);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: ui-monospace, monospace;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .download-btn {
+            background: var(--success);
+            margin-top: 0.5rem;
+        }
+        
+        .status {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            padding: 1rem;
+        }
+        
+        .status.error { color: var(--error); }
+        .status.success { color: var(--success); }
+        
+        footer {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            margin-top: auto;
+            padding-top: 2rem;
+        }
+        
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .cli-note {
+            background: rgba(224, 122, 58, 0.08);
+            border: 1px solid rgba(224, 122, 58, 0.2);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 1.5rem;
+        }
+        
+        .cli-note code {
+            background: var(--bg);
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: ui-monospace, monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="logo.png" alt="AudioSRT" class="logo">
+            <h1>AudioSRT</h1>
+            <p class="tagline">Convert audio to subtitles instantly</p>
+            <div class="privacy-badge">100% Local, Your data never leaves this device</div>
         </header>
-
-        <!-- Main Grid -->
-        <main class="grid grid-cols-[1.6fr_1fr] grid-rows-2 gap-4 flex-1 min-h-0">
-            
-            <!-- Drop Zone -->
-            <section class="card-surface noise-overlay row-span-2 flex flex-col justify-center items-center text-center cursor-pointer group"
-                     id="drop-zone">
-                <div class="p-8 relative">
-                    <!-- Animated border SVG -->
-                    <svg class="absolute inset-3 w-[calc(100%-24px)] h-[calc(100%-24px)] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" preserveAspectRatio="none">
-                        <rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="8" ry="8" 
-                              fill="none" stroke="currentColor" stroke-width="1.5" 
-                              class="text-accent dash-border-animated"/>
-                    </svg>
-                    
-                    <!-- Waveform Icon -->
-                    <div class="text-txt-dimmed mb-6 transition-all duration-300 group-hover:text-accent group-hover:scale-105">
-                        <svg class="w-14 h-14 mx-auto" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <!-- Audio waveform bars -->
-                            <line x1="8" y1="28" x2="8" y2="28" class="group-hover:animate-pulse" style="animation-delay: 0ms;">
-                                <animate attributeName="y1" values="28;18;28" dur="1s" repeatCount="indefinite" begin="0s"/>
-                                <animate attributeName="y2" values="28;38;28" dur="1s" repeatCount="indefinite" begin="0s"/>
-                            </line>
-                            <line x1="16" y1="28" x2="16" y2="28">
-                                <animate attributeName="y1" values="28;12;28" dur="1s" repeatCount="indefinite" begin="0.1s"/>
-                                <animate attributeName="y2" values="28;44;28" dur="1s" repeatCount="indefinite" begin="0.1s"/>
-                            </line>
-                            <line x1="24" y1="28" x2="24" y2="28">
-                                <animate attributeName="y1" values="28;8;28" dur="1s" repeatCount="indefinite" begin="0.2s"/>
-                                <animate attributeName="y2" values="28;48;28" dur="1s" repeatCount="indefinite" begin="0.2s"/>
-                            </line>
-                            <line x1="32" y1="28" x2="32" y2="28">
-                                <animate attributeName="y1" values="28;14;28" dur="1s" repeatCount="indefinite" begin="0.3s"/>
-                                <animate attributeName="y2" values="28;42;28" dur="1s" repeatCount="indefinite" begin="0.3s"/>
-                            </line>
-                            <line x1="40" y1="28" x2="40" y2="28">
-                                <animate attributeName="y1" values="28;20;28" dur="1s" repeatCount="indefinite" begin="0.4s"/>
-                                <animate attributeName="y2" values="28;36;28" dur="1s" repeatCount="indefinite" begin="0.4s"/>
-                            </line>
-                            <line x1="48" y1="28" x2="48" y2="28">
-                                <animate attributeName="y1" values="28;22;28" dur="1s" repeatCount="indefinite" begin="0.5s"/>
-                                <animate attributeName="y2" values="28;34;28" dur="1s" repeatCount="indefinite" begin="0.5s"/>
-                            </line>
-                        </svg>
-                    </div>
-                    
-                    <h2 class="text-2xl font-semibold tracking-tight text-txt-primary mb-2">Import Audio</h2>
-                    <p class="text-sm text-txt-secondary">Drop your file or click to browse</p>
-                    
-                    <!-- File tag (hidden until file selected) -->
-                    <div id="file-info" class="hidden mt-6 bg-inset border border-line-bright py-2.5 px-3 rounded inline-flex items-center gap-2 animate-fade-in">
-                        <span class="text-accent text-sm">♪</span>
-                        <span id="file-name" class="font-mono text-xs text-txt-primary">filename.mp3</span>
-                        <button id="clear-file" class="no-drag bg-transparent border-none text-txt-dimmed cursor-pointer text-sm flex items-center hover:text-error transition-colors">×</button>
-                    </div>
+        
+        <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">🎵</div>
+            <p class="drop-text">Drop audio file here</p>
+            <p class="drop-hint">or click to browse • MP3, WAV, M4A, FLAC</p>
+            <div class="file-info" id="fileInfo"></div>
+        </div>
+        <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,.flac,audio/*" hidden>
+        
+        <div class="config">
+            <div class="config-title">Configuration</div>
+            <div class="form-row">
+                <div>
+                    <label for="model">Whisper Model</label>
+                    <select id="model">
+                        <option value="tiny">Tiny — Fast</option>
+                        <option value="base" selected>Base — Balanced</option>
+                        <option value="small">Small — Accurate</option>
+                        <option value="medium">Medium — Better</option>
+                        <option value="large">Large — Best</option>
+                    </select>
                 </div>
-            </section>
-
-            <!-- Configuration -->
-            <section class="card-surface noise-overlay flex flex-col">
-                <div class="px-4 py-3 border-b border-line-dim flex items-center">
-                    <h3 class="text-2xs font-medium text-txt-secondary uppercase tracking-widest">Configuration</h3>
+                <div>
+                    <label for="maxChars">Max Chars/Line</label>
+                    <input type="number" id="maxChars" value="50" min="10" max="100">
                 </div>
-                <div class="p-4 flex-1 flex flex-col gap-4">
-                    <!-- Model Select -->
-                    <div>
-                        <label class="block text-2xs text-txt-secondary mb-1.5 font-medium">Whisper Model</label>
-                        <div class="relative">
-                            <select id="model-select" class="no-drag w-full bg-inset border border-line-dim text-txt-primary py-2.5 px-3 rounded font-sans text-sm transition-all appearance-none focus-accent cursor-pointer hover:border-line-bright">
-                                <option value="tiny">Tiny — Fast</option>
-                                <option value="base" selected>Base — Balanced</option>
-                                <option value="small">Small — Accurate</option>
-                                <option value="medium">Medium — Better</option>
-                                <option value="large">Large — Best</option>
-                            </select>
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-txt-dimmed text-2xs">▼</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Split inputs -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-2xs text-txt-secondary mb-1.5 font-medium">Max Chars</label>
-                            <input type="number" id="max-chars" value="50" min="10" max="100" 
-                                   class="no-drag w-full bg-inset border border-line-dim text-txt-primary py-2.5 px-3 rounded font-mono text-sm transition-all appearance-none focus-accent tabular-nums hover:border-line-bright">
-                        </div>
-                        <div>
-                            <label class="block text-2xs text-txt-secondary mb-1.5 font-medium">Duration (s)</label>
-                            <input type="number" id="max-duration" value="5.0" step="0.1" min="1.0"
-                                   class="no-drag w-full bg-inset border border-line-dim text-txt-primary py-2.5 px-3 rounded font-mono text-sm transition-all appearance-none focus-accent tabular-nums hover:border-line-bright">
-                        </div>
-                    </div>
-
-                    <!-- CTA Button -->
-                    <div class="mt-auto pt-2">
-                        <button id="convert-btn" disabled
-                                class="no-drag w-full border py-3 px-4 rounded font-semibold text-sm cursor-pointer flex justify-between items-center transition-all
-                                       bg-gradient-to-r from-accent to-[#c55a2e] text-white border-transparent
-                                       hover:shadow-glow hover:-translate-y-0.5 hover:from-[#e8894f] hover:to-accent
-                                       disabled:bg-none disabled:bg-elevated disabled:text-txt-dimmed disabled:border-line-dim disabled:cursor-not-allowed disabled:hover:shadow-none disabled:hover:translate-y-0">
-                            <span>Convert to SRT</span>
-                            <span class="text-base">→</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Terminal -->
-            <section class="card-surface flex flex-col" id="status-area">
-                <div class="px-4 py-3 border-b border-line-dim flex justify-between items-center">
-                    <h3 class="text-2xs font-medium text-txt-secondary uppercase tracking-widest">Process Log</h3>
-                    <div class="hidden items-center gap-1.5 text-2xs text-accent font-medium" id="processing-indicator">
-                        <span class="w-1.5 h-1.5 bg-accent rounded-full animate-pulse-glow"></span>
-                        <span>Processing</span>
-                    </div>
-                </div>
-                <div class="flex-1 bg-inset shadow-inset-dark p-3 font-mono text-xs text-txt-secondary overflow-y-auto" id="log-container">
-                    <div class="mb-1 leading-relaxed"><span class="text-txt-dimmed">$</span> System initialized</div>
-                    <div class="mb-1 leading-relaxed"><span class="text-txt-dimmed">$</span> Waiting for input<span class="cursor-blink"></span></div>
-                </div>
-            </section>
-            
-        </main>
+            </div>
+        </div>
+        
+        <button class="btn" id="convertBtn" disabled>Convert to SRT</button>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="output" id="output">
+            <div class="output-title">Generated SRT</div>
+            <div class="output-content" id="outputContent"></div>
+            <button class="btn download-btn" id="downloadBtn">Download SRT</button>
+        </div>
+        
+        <div class="cli-note">
+            <strong>💡 For accurate transcription:</strong> Use the Python CLI tool. This webapp provides a UI preview. Run <code>python3 audio_to_srt.py your_file.mp3</code> locally for full Whisper-powered transcription.
+        </div>
+        
+        <footer>
+            <p>Open source • <a href="https://github.com/harshpreet931/audioToSRT">GitHub</a></p>
+            <p style="margin-top: 0.5rem;">No cloud. No tracking. No subscriptions.</p>
+        </footer>
     </div>
-    <script src="renderer.js"></script>
+    
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const convertBtn = document.getElementById('convertBtn');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+        const outputContent = document.getElementById('outputContent');
+        const downloadBtn = document.getElementById('downloadBtn');
+        
+        let selectedFile = null;
+        let generatedSRT = '';
+        
+        // File handling
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) handleFile(fileInput.files[0]);
+        });
+        
+        function handleFile(file) {
+            selectedFile = file;
+            fileInfo.textContent = `📎 ${file.name} (${formatBytes(file.size)})`;
+            fileInfo.classList.add('visible');
+            dropZone.classList.add('has-file');
+            convertBtn.disabled = false;
+            status.textContent = '';
+            output.classList.remove('visible');
+        }
+        
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        // Conversion (demo using Web Speech API as placeholder)
+        convertBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            convertBtn.disabled = true;
+            status.className = 'status';
+            status.textContent = 'Processing... (demo mode - use CLI for full transcription)';
+            
+            // Simulate processing for demo
+            await new Promise(r => setTimeout(r, 1500));
+            
+            // Generate placeholder SRT to show functionality
+            const duration = 30; // placeholder
+            generatedSRT = generateDemoSRT(selectedFile.name);
+            
+            outputContent.textContent = generatedSRT;
+            output.classList.add('visible');
+            status.className = 'status success';
+            status.textContent = '✓ Demo SRT generated. For accurate results, use the Python CLI.';
+            convertBtn.disabled = false;
+        });
+        
+        function generateDemoSRT(filename) {
+            return `1
+00:00:00,000 --> 00:00:03,000
+[AudioSRT Demo Mode]
+
+2
+00:00:03,000 --> 00:00:07,000
+File: ${filename}
+
+3
+00:00:07,000 --> 00:00:12,000
+For accurate transcription, use the CLI:
+python3 audio_to_srt.py "${filename}"
+
+4
+00:00:12,000 --> 00:00:16,000
+Your audio never leaves your device.
+100% local, 100% private.
+`;
+        }
+        
+        // Download
+        downloadBtn.addEventListener('click', () => {
+            const blob = new Blob([generatedSRT], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = selectedFile.name.replace(/\.[^.]+$/, '.srt');
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
 </body>
 </html>

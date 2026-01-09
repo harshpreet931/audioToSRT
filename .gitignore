@@ -1,106 +1,24 @@
-# .gitignore for Audio to SRT project
-
-# Virtual environment
+# Python
 venv/
-env/
-ENV/
-
-# Python cache
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# Distribution / packaging
+*.pyc
+*.pyo
 .Python
-# Note: build/ is kept for electron-builder icons
-!build/
-build/*
-!build/icon.png
-develop-eggs/
-dist/
-dist-electron/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
 
-# PyInstaller
-*.manifest
-*.spec
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-.pytest_cache/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pyenv
-.python-version
-
-# pipenv
-Pipfile.lock
-
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Audio and video files (examples)
+# Audio files
 *.mp3
 *.wav
-*.mp4
-*.avi
-*.mov
+*.m4a
+*.flac
+*.ogg
 
-# Generated subtitle files (examples)
-example_*.srt
-test_*.srt
-sample_*.srt
+# Output files
+*.srt
 
-# Whisper model cache
-*.pt
-~/.cache/whisper/
+# OS
+.DS_Store
+Thumbs.db
 
-# Log files
-*.log
-
-node_modules
+# IDE
+.vscode/
+.idea/
